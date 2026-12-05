@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#18231f">
+<meta name="description" content="A guided A/B kettlebell workout.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Kettlebell A/B</title>
+<style>
+:root{color-scheme:dark;--bg:#101714;--card:#1a2420;--panel:#202d27;--line:#34433b;--text:#f1f5f1;--muted:#aab8ae;--accent:#9cc7a8;--ink:#102016}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:620px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 15px calc(26px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin:2px 0 18px}.eyebrow{font-size:11px;letter-spacing:.13em;color:var(--muted);font-weight:750}.brand{font-size:26px;font-weight:850;letter-spacing:-.04em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0}
+.muted{color:var(--muted)}.tiny{font-size:12px}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:4px 9px;border-radius:30px}
+h1{font-size:26px;line-height:1.15;letter-spacing:-.035em;margin:5px 0 8px}h2{font-size:18px;margin:0 0 5px}
+button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:13px;padding:14px;font-size:15px;font-weight:750;min-height:48px}
+button:disabled{opacity:.35}.primary{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}.choice.selected{border-color:var(--accent);background:#263a2d;box-shadow:inset 0 0 0 1px var(--accent)}
+.hero{padding:22px 18px}.hero .big{font-size:clamp(56px,18vw,84px);font-weight:850;letter-spacing:-.065em;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums;margin:15px 0}
+.center{text-align:center}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.bar{height:6px;border-radius:20px;background:var(--line);overflow:hidden;margin:12px 0 4px}.bar>div{height:100%;background:var(--accent);width:0;transition:width .25s}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.actions.one{grid-template-columns:1fr}
+.progressText{font-size:12px;color:var(--muted)}.stepNum{font-size:12px;color:var(--muted);letter-spacing:.1em;font-weight:800}
+.instruction{font-size:14px;color:var(--muted);margin:8px 0 0}.nextText{font-size:12px;color:var(--muted);margin-top:12px}
+.hidden{display:none!important}.settings{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.settings label{font-size:12px;color:var(--muted)}input[type=range]{width:100%;accent-color:var(--accent)}
+.list{display:flex;flex-direction:column;gap:7px;margin-top:12px}.list div{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:9px;background:var(--panel);font-size:13px}.list .done{opacity:.5;text-decoration:line-through}
+.footer{font-size:11px;color:var(--muted);line-height:1.45;margin:18px 4px}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">YOUR TRAINING COMPANION</div><div class="brand">Kettlebell A/B</div></div><span class="tag">3 DAYS / WEEK</span></header>
+
+<section id="setup" class="card">
+ <div class="eyebrow">READY WHEN YOU ARE</div>
+ <h1>One workout. One flow.</h1>
+ <p class="muted">Choose today's session, tap Start, and follow the prompts from warm-up through your final stretch.</p>
+ <div class="choices" style="margin:17px 0">
+  <button id="pickA" class="choice selected"><b>Workout A</b><br><span class="tiny muted">Double ABC · 20 min</span></button>
+  <button id="pickB" class="choice"><b>Workout B</b><br><span class="tiny muted">Single ABC · 10 min</span></button>
+ </div>
+ <div class="card" style="margin:0;background:var(--panel)">
+  <div class="row"><b>Sound alerts</b><label class="tiny"><input id="soundToggle" type="checkbox" checked> On</label></div>
+  <div class="row tiny muted" style="margin-top:8px"><label for="volume">Alert volume</label><b id="volumeLabel">100%</b></div>
+  <input id="volume" type="range" min="0" max="100" value="100">
+  <div class="settings" style="margin-top:8px"><button id="testSound" style="padding:8px 12px;min-height:36px;font-size:12px">Test alerts</button><span class="tiny muted">Turn up your phone's media volume too.</span></div>
+ </div>
+ <button id="startWorkout" class="primary" style="width:100%;margin-top:14px;font-size:17px">START WORKOUT</button>
+</section>
+
+<section id="workout" class="hidden">
+ <div class="row" style="margin:10px 2px"><span class="eyebrow" id="sessionLabel">WORKOUT A</span><button id="quit" style="padding:8px 12px;min-height:36px;font-size:12px">End workout</button></div>
+ <div class="card">
+  <div class="row"><span class="progressText" id="stepCount">STEP 1</span><span class="tag" id="stageTag">WARM-UP</span></div>
+  <div class="bar"><div id="progress"></div></div>
+  <div class="center" style="margin-top:17px">
+   <div class="eyebrow" id="phaseTitle">WARM-UP</div>
+   <h1 id="exerciseTitle">Start moving</h1>
+   <div class="big" id="timer">05:00</div>
+   <div id="dose" style="font-weight:750">5 minutes total</div>
+   <p class="instruction" id="instruction">Move comfortably. The warm-up begins now.</p>
+  </div>
+  <div class="actions">
+   <button id="pause" class="primary">Pause</button>
+   <button id="advance">Next</button>
+  </div>
+  <div class="nextText" id="nextUp">Up next: Kettlebell swings</div>
+ </div>
+ <div class="card">
+  <div class="row"><b>Session flow</b><span class="tiny muted" id="flowHint">You can skip ahead anytime.</span></div>
+  <div id="flowList" class="list"></div>
+ </div>
+</section>
+
+<section id="complete" class="card hidden center">
+ <div class="eyebrow">SESSION COMPLETE</div>
+ <h1>That's the work done.</h1>
+ <p class="muted">Take a moment, breathe, and enjoy the recovery.</p>
+ <div class="big">✓</div>
+ <button id="finish" class="primary" style="width:100%">Back to start</button>
+</section>
+<p class="footer">Keep the app open and the screen awake for the most reliable timer and audio cues. Android may limit audio when the app is backgrounded or the screen is locked. Stop if you experience sharp or worsening pain.</p>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+let day='A',sound=true,volume=1,paused=true,interval=null,step=0,remaining=300,stepDuration=300,started=false,ctx=null,wakeLock=null;
+let steps=[];
+const fmt=n=>{n=Math.max(0,Math.ceil(n));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+function audioReady(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=ctx||new C();if(ctx.state==='suspended')ctx.resume();return ctx}catch(e){return null}}
+function beep(freq,dur=.45,delay=0,gain=.8,type='sine'){if(!sound||volume<=0)return;const c=audioReady();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+delay;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.001,gain*volume),t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.04)}
+function chime(){beep(880,.7,0,.95);beep(1320,.8,.12,.75);beep(1760,.65,.26,.55)}
+function doubleChime(){beep(1050,.22,0,.85);beep(1050,.22,.32,.85)}
+function descending(){beep(720,.22,0,.9);beep(520,.24,.2,.9);beep(360,.3,.42,.9)}
+function whistle(){beep(1500,.4,0,.9);beep(1950,.35,.12,.7)}
+function makeSteps(){
+ const a=[
+  ...warmupSteps(),
+  {group:'Swings',name:'Kettlebell swings',dose:'4 sets · 25 reps · 24 kg',desc:'Explosive hip hinge. Complete a set, then tap Next for the recovery interval.',type:'sets',sets:4,reps:'25 swings',weight:'24 kg'},
+  {group:'ABC',name:'Double kettlebell ABC',dose:'20-minute EMOM · 2 × 16 kg',desc:'Each complex: 2 double cleans, 1 double press, 3 double front squats. Alternate 1 and 2 complexes each minute.',type:'emom',seconds:1200,weight:'2 × 16 kg'},
+  {group:'Rows',name:'Kettlebell rows',dose:'3 sets · 10–15 per arm · 24 kg',desc:'Brace your torso. Row smoothly without rotating.',type:'sets',sets:3,reps:'10–15 per arm',weight:'24 kg'},
+  {group:'Balance',name:'Reverse lunge to balance',dose:'2 sets · 2 reps per leg',desc:'Step back into a lunge, stand, then hold your balance briefly.',type:'sets',sets:2,reps:'2 per leg'},
+  ...mobilitySteps()
+ ];
+ if(day==='B'){
+  a[2]={group:'ABC',name:'Single-kettlebell ABC',dose:'10-minute EMOM · 24 kg',desc:'Each minute, complete both sides: left 2 cleans, 1 press, 3 single-kettlebell front squats; then right 2 cleans, 1 press, 3 single-kettlebell front squats. Rest for the remainder of the minute. Alternate which side goes first each minute.',type:'emom',seconds:600,weight:'24 kg'};
+  a.splice(3,1,{group:'Pull-ups',name:'Pull-ups',dose:'3 sets',desc:'Use controlled reps and stop before your form breaks.',type:'sets',sets:3,reps:'Controlled repetitions'});
+  a.splice(4,0,{group:'Push-ups',name:'Push-ups',dose:'3 sets · 10–15 reps',desc:'Maintain a straight line from shoulders through hips.',type:'sets',sets:3,reps:'10–15 reps'});
+ }
+ return a;
+}
+
+function warmupSteps(){
+ return [
+  {group:'Warm-up',name:'Standing rotational arm swings',dose:'45 seconds',seconds:45,desc:'Stand tall with soft knees. Rotate your torso gently from side to side, letting relaxed arms swing across your body. Keep the movement smooth and comfortable.',type:'timed'},
+  {group:'Warm-up',name:'Side-to-side overhead reaches',dose:'45 seconds',seconds:45,desc:'Reach one arm overhead and gently lean to the opposite side. Alternate sides without forcing the stretch or arching your lower back.',type:'timed'},
+  {group:'Warm-up',name:'Alternating lateral lunges',dose:'90 seconds',seconds:90,desc:'Take a wide stance. Shift your hips toward one side, bending that knee while keeping the other leg longer. Push back to center and alternate. Use a comfortable range.',type:'timed'},
+  {group:'Warm-up',name:'Front-to-back leg swings · left',dose:'30 seconds',seconds:30,desc:'Hold a stable support if needed. Swing your left leg forward and back in a controlled, gradually loosening range. Keep your torso steady.',type:'timed'},
+  {group:'Warm-up',name:'Front-to-back leg swings · right',dose:'30 seconds',seconds:30,desc:'Switch legs. Swing your right leg forward and back smoothly, without forcing the range or leaning your trunk.',type:'timed'},
+  {group:'Warm-up',name:'Kettlebell halos',dose:'60 seconds',seconds:60,desc:'Use a light kettlebell. Hold it securely and circle it slowly around your head, alternating directions halfway through. Keep your ribs down, elbows moving smoothly, and avoid arching your back.',type:'timed'}
+ ];
+}
+function mobilitySteps(){
+ const moves=[
+  ['Deep squat hold','20 seconds',20,'Settle into a comfortable squat; keep heels grounded.'],
+  ['Cossack squats','5 per side',50,'Shift from side to side with control.'],
+  ["World’s Greatest Stretch",'3 per side',60,'Lunge, reach toward the instep, then rotate upward.'],
+  ['90/90 hip switches','5 per side',40,'Rotate knees side to side while staying tall.'],
+  ['Downward dog to cobra','5 repetitions',40,'Flow smoothly; do not force your lower back.']
+ ];
+ const out=[];for(let r=1;r<=2;r++)for(const m of moves)out.push({group:'Mobility',name:m[0],dose:m[1]+' · Round '+r,seconds:m[2],desc:m[3],type:'timed'});
+ out.push({group:'Finish',name:'Child’s Pose',dose:'45–60 seconds · final stretch',seconds:60,desc:'Relax hips toward heels and breathe slowly.',type:'timed'});
+ return out;
+}
+function buildFlow(){steps=makeSteps();$('flowList').replaceChildren();steps.forEach((s,i)=>{const el=document.createElement('div');el.id='flow'+i;const left=document.createElement('span');left.textContent=(i+1)+'. '+s.name;const right=document.createElement('span');right.className='muted';right.textContent=s.dose;el.append(left,right);$('flowList').append(el)})}
+function updateFlow(){steps.forEach((s,i)=>{const el=$('flow'+i);if(el){el.classList.toggle('done',i<step);el.style.outline=i===step?'1px solid var(--accent)':'none'}})}
+function acquireWake(){try{if('wakeLock'in navigator)navigator.wakeLock.request('screen').then(w=>wakeLock=w).catch(()=>{})}catch(e){}}
+function releaseWake(){try{if(wakeLock){wakeLock.release();wakeLock=null}}catch(e){}}
+function begin(){
+ audioReady();buildFlow();step=0;started=true;paused=false;remaining=300;stepDuration=300;
+ $('setup').classList.add('hidden');$('complete').classList.add('hidden');$('workout').classList.remove('hidden');
+ $('sessionLabel').textContent='WORKOUT '+day;acquireWake();chime();renderStep();runClock();
+}
+function stopClock(){if(interval)clearInterval(interval);interval=null}
+function runClock(){stopClock();if(paused)return;let end=Date.now()+remaining*1000;let lastShown=remaining;interval=setInterval(()=>{const nextRemaining=Math.max(0,Math.ceil((end-Date.now())/1000));const s=steps[step];if(s&&s.type==='emom'&&nextRemaining>0){if(nextRemaining%60===10&&lastShown%60!==10)doubleChime();if(nextRemaining%60===0&&lastShown%60!==0)chime()}remaining=nextRemaining;lastShown=nextRemaining;renderClock();if(remaining<=0){stopClock();onTimerEnd()}},150)}
+function renderClock(){$('timer').textContent=fmt(remaining)}
+function renderStep(){
+ const s=steps[step];if(!s){complete();return}
+ $('stepCount').textContent='STEP '+(step+1)+' OF '+steps.length;
+ $('stageTag').textContent=s.group.toUpperCase();$('phaseTitle').textContent=s.group.toUpperCase();
+ $('exerciseTitle').textContent=s.name;$('dose').textContent=s.dose;$('instruction').textContent=s.desc;
+ $('progress').style.width=(step/steps.length*100)+'%';
+ $('nextUp').textContent=step<steps.length-1?'Up next: '+steps[step+1].name:'Final step';
+ $('pause').textContent=paused?'Resume':'Pause';
+ if(s.type==='sets'){
+  if(!s.setNo)s.setNo=1;
+  remaining=0;stepDuration=0;$('timer').textContent='SET '+s.setNo+' / '+s.sets;
+  $('advance').textContent=s.setNo<s.sets?'SET COMPLETE':'FINISH EXERCISE';
+ }else{
+  if(stepDuration===0||!s._started){stepDuration=s.seconds;remaining=s.seconds;s._started=true}
+  $('advance').textContent='Skip / Next';renderClock();
+ }
+ updateFlow();
+}
+function onTimerEnd(){
+ const s=steps[step];if(!s)return;
+ if(s.type==='emom'){chime();s._finished=true;$('instruction').textContent='EMOM complete. Tap Next to continue.';paused=true;$('pause').disabled=true;$('advance').textContent='Continue';return}
+ if(s.type==='warm'||s.type==='timed'){chime();$('instruction').textContent='Time complete. Tap Next to continue.';paused=true;$('pause').disabled=true;$('advance').textContent='Continue'}
+}
+function next(){
+ const s=steps[step];if(!s)return;
+ if(s.type==='sets'){
+  if(!s.setNo)s.setNo=1;
+  if(s.setNo<s.sets){
+   s.setNo++;descending();
+   $('exerciseTitle').textContent=s.name;
+   $('dose').textContent=s.dose+' · Set '+s.setNo+' of '+s.sets;
+   $('instruction').textContent='Complete this set, then tap Set complete.';
+   $('timer').textContent='SET '+s.setNo+' / '+s.sets;
+   $('advance').textContent=s.setNo<s.sets?'SET COMPLETE':'FINISH EXERCISE';
+   return;
+  }
+ }
+ step++;
+ if(step>=steps.length){complete();return}
+ const ns=steps[step];paused=false;$('pause').disabled=false;
+ if(ns.type==='sets'){ns.setNo=1;remaining=0;stepDuration=0;renderStep();paused=false;$('pause').textContent='Pause';}
+ else{remaining=ns.seconds;stepDuration=ns.seconds;ns._started=true;renderStep();chime();runClock()}
+}
+function complete(){stopClock();releaseWake();$('workout').classList.add('hidden');$('complete').classList.remove('hidden');$('progress').style.width='100%';chime()}
+$('startWorkout').onclick=begin;
+$('pickA').onclick=()=>{day='A';$('pickA').classList.add('selected');$('pickB').classList.remove('selected')};
+$('pickB').onclick=()=>{day='B';$('pickB').classList.add('selected');$('pickA').classList.remove('selected')};
+$('pause').onclick=()=>{if(paused){paused=false;$('pause').textContent='Pause';if(remaining>0)runClock();}else{paused=true;stopClock();$('pause').textContent='Resume'}};
+$('advance').onclick=next;
+$('quit').onclick=()=>{if(confirm('End this workout and return to the start screen?')){stopClock();releaseWake();$('workout').classList.add('hidden');$('setup').classList.remove('hidden');started=false}};
+$('finish').onclick=()=>{$('complete').classList.add('hidden');$('setup').classList.remove('hidden');started=false};
+$('soundToggle').onchange=e=>{sound=e.target.checked};
+$('volume').oninput=e=>{volume=+e.target.value/100;$('volumeLabel').textContent=e.target.value+'%'};
+$('testSound').onclick=()=>{audioReady();chime();setTimeout(descending,1000);setTimeout(whistle,2100)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&started&&!paused)acquireWake()});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body></html>
