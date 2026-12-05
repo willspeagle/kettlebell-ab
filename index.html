@@ -98,7 +98,7 @@ function descending(){beep(720,.22,0,.9);beep(520,.24,.2,.9);beep(360,.3,.42,.9)
 function whistle(){beep(1500,.4,0,.9);beep(1950,.35,.12,.7)}
 function makeSteps(){
  const a=[
-  {group:'Warm-up',name:'Dynamic warm-up',dose:'5 minutes total',seconds:300,desc:'Begin moving now. Keep the movements comfortable.',type:'warm',items:['Bodyweight squats · 10','Leg swings · 10 per leg','Arm circles · 10 each direction','Bird dogs · 5 per side','Reverse lunges · 5 per leg']},
+  ...warmupSteps(),
   {group:'Swings',name:'Kettlebell swings',dose:'4 sets · 25 reps · 24 kg',desc:'Explosive hip hinge. Complete a set, then tap Next for the recovery interval.',type:'sets',sets:4,reps:'25 swings',weight:'24 kg'},
   {group:'ABC',name:'Double kettlebell ABC',dose:'20-minute EMOM · 2 × 16 kg',desc:'Each complex: 2 double cleans, 1 double press, 3 double front squats. Alternate 1 and 2 complexes each minute.',type:'emom',seconds:1200,weight:'2 × 16 kg'},
   {group:'Rows',name:'Kettlebell rows',dose:'3 sets · 10–15 per arm · 24 kg',desc:'Brace your torso. Row smoothly without rotating.',type:'sets',sets:3,reps:'10–15 per arm',weight:'24 kg'},
@@ -111,6 +111,17 @@ function makeSteps(){
   a.splice(4,0,{group:'Push-ups',name:'Push-ups',dose:'3 sets · 10–15 reps',desc:'Maintain a straight line from shoulders through hips.',type:'sets',sets:3,reps:'10–15 reps'});
  }
  return a;
+}
+
+function warmupSteps(){
+ return [
+  {group:'Warm-up',name:'Standing rotational arm swings',dose:'45 seconds',seconds:45,desc:'Stand tall with soft knees. Rotate your torso gently from side to side, letting relaxed arms swing across your body. Keep the movement smooth and comfortable.',type:'timed'},
+  {group:'Warm-up',name:'Side-to-side overhead reaches',dose:'45 seconds',seconds:45,desc:'Reach one arm overhead and gently lean to the opposite side. Alternate sides without forcing the stretch or arching your lower back.',type:'timed'},
+  {group:'Warm-up',name:'Alternating lateral lunges',dose:'90 seconds',seconds:90,desc:'Take a wide stance. Shift your hips toward one side, bending that knee while keeping the other leg longer. Push back to center and alternate. Use a comfortable range.',type:'timed'},
+  {group:'Warm-up',name:'Front-to-back leg swings · left',dose:'30 seconds',seconds:30,desc:'Hold a stable support if needed. Swing your left leg forward and back in a controlled, gradually loosening range. Keep your torso steady.',type:'timed'},
+  {group:'Warm-up',name:'Front-to-back leg swings · right',dose:'30 seconds',seconds:30,desc:'Switch legs. Swing your right leg forward and back smoothly, without forcing the range or leaning your trunk.',type:'timed'},
+  {group:'Warm-up',name:'Kettlebell halos',dose:'60 seconds',seconds:60,desc:'Use a light kettlebell. Hold it securely and circle it slowly around your head, alternating directions halfway through. Keep your ribs down, elbows moving smoothly, and avoid arching your back.',type:'timed'}
+ ];
 }
 function mobilitySteps(){
  const moves=[

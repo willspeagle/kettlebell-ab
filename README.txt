@@ -20,3 +20,6 @@ Important programming note:
 - Workout B ABC is confirmed: each minute, complete 2 cleans + 1 press + 3 single-kettlebell front squats on one side, then repeat on the other side; alternate which side goes first each minute.
 - Workout A's 20-minute double-kettlebell ABC remains set to the working alternating 1- and 2-complex cadence.
 - Set-based work is advanced manually. The app does not guess your rep pace.
+
+
+Warm-up update: the five-minute warm-up now guides the user through six individual timed movements: rotational arm swings (45s), side-to-side overhead reaches (45s), alternating lateral lunges (90s), front-to-back leg swings (30s each leg), and kettlebell halos (60s). Each movement has its own screen, countdown, instructions, and automatic transition.
